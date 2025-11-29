@@ -1,0 +1,28 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A beautiful travel destination with mountains and a lake",
+      "imageUrl": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cmF2ZWwlMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzYxOTM2NzY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "travel landscape"
+    },
+    {
+      "id": "goa-beaches",
+      "description": "Sunny beaches of Goa with palm trees and clear water",
+      "imageUrl": "https://images.unsplash.com/photo-1672841828459-bc913fdcd995?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxiZWFjaCUyMHRyb3BpY2FsfGVufDB8fHx8MTc2MjI0MjcwOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach tropical"
+    },
+    {
+      "id": "mountain-retreat",
+      "description": "Serene mountain landscape with a cabin",
+      "imageUrl": "https://images.unsplash.com/photo-1520637645622-6740bb3491c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtb3VudGFpbiUyMGNhYmlufGVufDB8fHx8MTc2MjMxODMzMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountain cabin"
+    },
+    {
+      "id": "city-adventure",
+      "description": "Bustling city street at night with neon lights",
+      "imageUrl": "https://images.unsplash.com/photo-1529619768328-e37af76c6fe5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjaXR5JTIwbmlnaHR8ZW58MHx8fHwxNzYyMzEwNzA4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city night"
+    }
+  ]
+}

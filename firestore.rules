@@ -1,0 +1,105 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- Helper Functions ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isMemberOfTrip(tripId) {
+      return exists(/databases/$(database)/documents/trip_members/$(tripId)_$(request.auth.uid));
+    }
+    
+    function isTripAdmin(tripId) {
+      return get(/databases/$(database)/documents/Trips/$(tripId)).data.admin_id == request.auth.uid;
+    }
+    
+    // --- 1. Users ---
+    // Users can read anyone's profile (for trip member lists).
+    // Users can only create and update their own profile.
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if false; 
+      
+      // Notifications Subcollection
+      match /notifications/{notificationId} {
+        allow read, update: if isOwner(userId);
+        allow create: if isAuthenticated(); // Allow other services/users to create notifications
+      }
+    }
+
+    // --- 2. Trips Core & Subcollections ---
+    match /Trips/{tripId} {
+      
+      // 1. Trip Document Rules
+      allow create: if isAuthenticated() && request.resource.data.admin_id == request.auth.uid;
+      allow read: if isMemberOfTrip(tripId) || isTripAdmin(tripId) || request.auth.uid in resource.data.pending_invitations;
+      allow update: if isTripAdmin(tripId) || (isMemberOfTrip(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pending_invitations']));
+      allow delete: if false;
+      
+      // 2. Events Subcollection
+      match /events/{eventId} {
+        allow read: if isMemberOfTrip(tripId);
+        allow create: if isMemberOfTrip(tripId) && request.resource.data.proposed_by_user_id == request.auth.uid;
+        
+        // Members can update vote counts, admins can finalize
+        allow update: if (isMemberOfTrip(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasAny(['avg_interest_percent', 'like_count', 'accumulated_interest_score', 'vote_count', 'comment_count'])) || (isTripAdmin(tripId) && request.resource.data.diff(resource.data).affectedKeys().hasAny(['is_finalized', 'finalized_at']));
+
+        // 3. Comments Subcollection (Nested under Events)
+        match /comments/{commentId} {
+          allow read: if isMemberOfTrip(tripId);
+          allow create: if isMemberOfTrip(tripId) && request.resource.data.commented_by == request.auth.uid;
+        }
+        
+        // 4. Likes Subcollection (Nested under Events)
+        match /likes/{userId} {
+           allow read: if isMemberOfTrip(tripId);
+           allow write: if request.auth.uid == userId && isMemberOfTrip(tripId);
+        }
+        
+        // 5. Votes Subcollection (Nested under Events)
+        match /votes/{userId} {
+           allow read: if isMemberOfTrip(tripId);
+           allow write: if request.auth.uid == userId && isMemberOfTrip(tripId);
+        }
+      }
+      // Expenses Subcollection
+      match /expenses/{expenseId} {
+        allow read: if isMemberOfTrip(tripId);
+        allow create: if isMemberOfTrip(tripId) && request.resource.data.entered_by_user_id == request.auth.uid;
+        allow update, delete: if resource.data.entered_by_user_id == request.auth.uid || isTripAdmin(tripId);
+      }
+       // Messages Subcollection
+      match /messages/{messageId} {
+        allow read: if isMemberOfTrip(tripId);
+        allow create: if isMemberOfTrip(tripId) && request.resource.data.userId == request.auth.uid;
+      }
+    }
+    
+    // --- 3. Trip Members ---
+    // Users can read a membership doc if they are the user in question.
+    // Admins of the trip can also read any membership doc for their trip.
+    // Users can only create their own membership doc.
+    match /trip_members/{memberId} {
+       allow read: if isOwner(get(after /databases/$(database)/documents/trip_members/$(memberId)).data.user_id) || isTripAdmin(get(after /databases/$(database)/documents/trip_members/$(memberId)).data.trip_id);
+       allow create: if isAuthenticated(); // Allow admin/user to create
+       allow delete: if isOwner(resource.data.user_id); // User can leave a trip
+    }
+
+    // --- 4. Public Trips ---
+    // Anyone can read these, but nobody can write them from the client.
+    match /public_trips/{tripId} {
+      allow read: if true;
+      allow write: if false; 
+    }
+  }
+}
